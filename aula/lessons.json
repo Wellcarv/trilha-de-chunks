@@ -1,0 +1,141 @@
+[
+ {
+  "id": "d001",
+  "day": 1,
+  "date": "2026-12-13",
+  "title": "Passado: I was e I did not",
+  "intro": "Revisão do que você treinou falando, com foco no passado. Leia o quadro, depois escreva as frases sem consultar.",
+  "chunks": [
+   {
+    "en": "I was",
+    "pt": "eu estava",
+    "ex": "I was tired yesterday.",
+    "exPt": "Eu estava cansado ontem."
+   },
+   {
+    "en": "It was not",
+    "pt": "não foi / não estava",
+    "ex": "It was not a bad day.",
+    "exPt": "Não foi um dia ruim."
+   },
+   {
+    "en": "I did not",
+    "pt": "eu não (fiz algo, no passado)",
+    "ex": "I did not go to the pool.",
+    "exPt": "Eu não fui pra piscina."
+   },
+   {
+    "en": "Did you...?",
+    "pt": "você... ? (pergunta no passado)",
+    "ex": "Did you work today?",
+    "exPt": "Você trabalhou hoje?"
+   }
+  ],
+  "rules": [
+   "at + hora e lugar: at seven, at home, at work",
+   "on + dia: on Saturday",
+   "with + quem: with my family",
+   "depois de did not, o verbo fica normal: go, work",
+   "yesterday = ontem · Tuesday = terça"
+  ],
+  "exercises": [
+   {
+    "pt": "Eu estava em casa no sábado.",
+    "en": "I was at home on Saturday.",
+    "hint": "em casa = at home",
+    "tip": "Lugar usa at (at home) e dia da semana usa on (on Saturday)."
+   },
+   {
+    "pt": "Eu estava com a minha família.",
+    "en": "I was with my family.",
+    "hint": "com = with",
+    "tip": "Depois de with vem direto quem: with my family, sem on."
+   },
+   {
+    "pt": "Não foi um dia longo.",
+    "en": "It was not a long day.",
+    "alt": [
+     "It wasn't a long day."
+    ],
+    "hint": "começa com It",
+    "tip": "Quando é sobre o dia, começa com It. Não esqueça o a antes de long day."
+   },
+   {
+    "pt": "Eu não trabalhei ontem.",
+    "en": "I did not work yesterday.",
+    "alt": [
+     "I didn't work yesterday."
+    ],
+    "hint": "trabalhar = work · ontem = yesterday",
+    "tip": "Depois de did not o verbo fica normal: work, sem -ed. Ontem é yesterday."
+   },
+   {
+    "pt": "Eu não fui pra piscina.",
+    "en": "I did not go to the pool.",
+    "alt": [
+     "I didn't go to the pool."
+    ],
+    "hint": "ir = go · piscina = pool",
+    "tip": "Ir pra um lugar: go to the + lugar."
+   },
+   {
+    "pt": "Eu não fui trabalhar na terça.",
+    "en": "I did not go to work on Tuesday.",
+    "alt": [
+     "I didn't go to work on Tuesday.",
+     "I did not work on Tuesday.",
+     "I didn't work on Tuesday."
+    ],
+    "hint": "dia da semana usa on",
+    "tip": "Terça é Tuesday (não tomorrow) e dia da semana leva on."
+   },
+   {
+    "pt": "Você trabalhou hoje?",
+    "en": "Did you work today?",
+    "hint": "hoje = today",
+    "tip": "Pergunta no passado começa com Did you, e o verbo fica normal: work."
+   },
+   {
+    "pt": "Você foi pra piscina no sábado?",
+    "en": "Did you go to the pool on Saturday?",
+    "hint": "Did you + go",
+    "tip": "Did you + go to the pool + on Saturday."
+   },
+   {
+    "pt": "Eu estava cansado, mas não foi um dia ruim.",
+    "en": "I was tired, but it was not a bad day.",
+    "alt": [
+     "I was tired but it wasn't a bad day.",
+     "I was tired, but it wasn't a bad day."
+    ],
+    "hint": "mas = but",
+    "tip": "Depois do but, a frase precisa do it: but it was not."
+   },
+   {
+    "pt": "Eu não fui pra casa. Eu estava no trabalho.",
+    "en": "I did not go home. I was at work.",
+    "alt": [
+     "I didn't go home. I was at work."
+    ],
+    "hint": "home não leva to",
+    "tip": "Go home não leva to. No trabalho é at work."
+   }
+  ],
+  "shadow": {
+   "title": "26 frases da rotina da manhã (A1)",
+   "where": "ShadowingEnglish · vídeo do YouTube frase por frase",
+   "url": "https://shadowingenglish.com/practice/26-morning-routine-english-sentences-a1-shadowing-practice-for-english-beginners-NDC7RnPljH8",
+   "how": "Ouça uma frase, pause e repita junto, copiando o ritmo. Faça 2 rodadas: a primeira lendo, a segunda sem olhar."
+  },
+  "fun": {
+   "title": "Dad jokes (fiance edition)",
+   "where": "YouTube Shorts",
+   "url": "https://www.youtube.com/shorts/x0jZjAy0244",
+   "how": "Piada do dia: \"I'm on a seafood diet. I see food and I eat it.\" A graça é que seafood (frutos do mar) soa igual a see food (vejo comida).",
+   "lines": [
+    "I'm on a seafood diet.",
+    "I see food and I eat it."
+   ]
+  }
+ }
+]
