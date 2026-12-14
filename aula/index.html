@@ -253,13 +253,19 @@ const people=()=>LS.get("people",[]);
 function loadProg(){S.prog=S.name?LS.get("p."+S.name,{att:{}}):{att:{}};}
 function saveProg(){if(S.name) LS.set("p."+S.name,S.prog);}
 function setName(n){n=n.trim().slice(0,30); if(!n) return; const ps=people(); if(!ps.includes(n)){ps.push(n);LS.set("people",ps);} S.name=n; LS.set("cur",n); loadProg(); renderWho(); S.cur=null; start();}
-function renderWho(){ const lv=levelOf(totalXp());$("#who").innerHTML=S.name?`<b><span class="me-emo">${myEmoji()||lv.emo}</span> ${esc(S.name)} · Nível ${lv.n} · ${lv.xp} XP</b><button class="link" id="emo">emoji</button><button class="link" id="swap">trocar</button>`:"";
-  const eb=$("#emo"); if(eb) eb.onclick=pickEmoji; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();start();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
+function renderWho(){ const lv=levelOf(totalXp());$("#who").innerHTML=S.name?`<b><span class="me-emo">${myEmoji()||lv.emo}</span> ${esc(S.name)} · Nível ${lv.n} · ${lv.xp} XP</b><button class="link" id="emo">emoji</button><button class="link" id="swap">trocar</button><button class="link" id="reset">zerar</button>`:"";
+  const eb=$("#emo"); if(eb) eb.onclick=pickEmoji; const rs=$("#reset"); if(rs) rs.onclick=askReset; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();start();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
 function pickEmoji(){
   const cur=myEmoji();
   $("#ex").innerHTML=`<p class="q">Seu emoji</p><p class="hint">Aparece ao lado do seu nome no ranking. Toque de novo para tirar.</p>${emoPicker(cur)}<div class="btns"><button class="pri" id="emoOk">Pronto</button></div>`;
   let chosen=cur; $("#ex").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.e?"":b.dataset.e;$("#ex").querySelectorAll("[data-e]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.e===chosen)));});
   $("#emoOk").onclick=()=>{LS.set("m."+S.name,{...meta(S.name),emoji:chosen});renderWho();if(S.cur)openLesson(S.cur);else start();resendRank();};
+}
+function askReset(){
+  $("#ex").classList.remove("plain");
+  $("#ex").innerHTML=`<p class="q">Zerar o progresso de ${esc(S.name)}?</p><p class="hint">Apaga todas as aulas feitas e o XP de ${esc(S.name)} neste aparelho. Você volta para a Aula 1. Não dá para desfazer.</p><div class="btns"><button class="pri" id="rsYes">Zerar tudo</button><button class="sec" id="rsNo">Cancelar</button></div>`;
+  $("#rsYes").onclick=()=>{try{localStorage.removeItem("aula.p."+S.name);}catch(e){}S.prog={att:{}};S.cur=null;try{history.replaceState(null,"",location.pathname);}catch(e){}renderWho();renderHist();start();scrollTo(0,0);};
+  $("#rsNo").onclick=()=>{if(S.cur)openLesson(S.cur);else start();};
 }
 function resendRank(){const done=S.lessons.filter(l=>S.prog.att[l.id]&&S.prog.att[l.id].done);if(done.length)postRank(done[done.length-1]);}
 function askName(){
