@@ -118,6 +118,16 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .grid{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:0 auto}
 .hist{max-width:760px;margin-left:auto;margin-right:auto}
+.chartcard{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 12px 8px;margin-bottom:14px}
+.chartnow{display:flex;gap:10px;align-items:center;margin:0 4px 6px}
+.chartnow .e{font-size:30px}
+.chartnow b{display:block;font-size:17px}
+.chartnow small{color:var(--muted);font-size:13px}
+.chart{position:relative;height:260px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart text{font:700 11px Nunito,system-ui,sans-serif;fill:var(--muted)}
+.chart .lv{font-size:12px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.chart .th{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
 .tabh{font:700 30px/1.1 Kalam,cursive;margin:6px 0 14px}
 .side #media .vid:first-child{margin-top:0}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
@@ -175,7 +185,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
     </aside>
   </div>
   <section class="hist" data-tab="ranking" hidden><h2 class="tabh">Ranking da família</h2><div class="rankbox"></div></section>
-  <section class="hist" data-tab="evolucao" hidden><h2 class="tabh" id="histT">Sua evolução</h2><div id="hist"></div></section>
+  <section class="hist" data-tab="evolucao" hidden><h2 class="tabh" id="histT">Sua evolução</h2><div class="chartcard" id="chartcard" hidden><div class="chartnow" id="chartnow"></div><div class="chart" id="chart"></div></div><div id="hist"></div></section>
 </main>
 <nav class="tabs" aria-label="Menu">
   <button data-go="aula" aria-current="page"><span>📝</span>Aula</button>
@@ -212,6 +222,7 @@ function showTab(t){
   document.querySelectorAll("[data-tab]").forEach(el=>el.hidden=el.dataset.tab!==t);
   document.querySelectorAll("[data-go]").forEach(b=>{if(b.dataset.go===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   if(t==="ranking")loadRank();
+  if(t==="evolucao")renderChart();
   scrollTo(0,0);
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
@@ -401,10 +412,43 @@ function renderSummary(){
   if(nx)$("#nextL").onclick=()=>{openLesson(nx);scrollTo(0,0);};
   $("#redo").onclick=()=>{S.retry=null;S.items=[];S.queue=(L.exercises||[]).map(e=>({...e,extra:false}));S.i=0;renderEx();};
 }
+function renderChart(){
+  const card=$("#chartcard"),el=$("#chart");if(!card||!el)return;
+  const rows=Object.values(S.prog.att||{}).filter(a=>a&&a.day).sort((a,b)=>a.day-b.day);
+  if(!S.name||!rows.length){card.hidden=true;return;}
+  card.hidden=false;
+  let acc=0;const pts=rows.map(a=>({d:a.day,v:(acc+=Number(a.bestXp)||0)}));
+  const lv=levelOf(acc);
+  $("#chartnow").innerHTML=`<span class="e">${lv.emo}</span><span><b>Nível ${lv.n} · ${esc(lv.joke)}</b><small>${acc} XP${lv.to?` · faltam ${lv.to-acc} para o nível ${lv.n+1}`:" · nível máximo!"}</small></span>`;
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const ml=8,mr=14,mt=10,mb=24,iw=W-ml-mr,ih=H-mt-mb;
+  const top=Math.max(100,(lv.to||acc*1.1));
+  const yMax=top*1.02;
+  const y=v=>mt+ih-(v/yMax)*ih;
+  const n=Math.max(pts.length,2);const x=i=>ml+(pts.length===1?iw/2:(i/(pts.length-1))*iw);
+  const tints=["#f3efe6","#eaf4ec","#fdf3d8","#e8eef8","#f3e8f5","#e6f2f2"];
+  let g="",labels="";
+  LEVELS.forEach((L,i)=>{const from=L[0],to=LEVELS[i+1]?LEVELS[i+1][0]:Infinity;if(from>=yMax)return;const y1=y(Math.min(to,yMax)),y0=y(from);
+    g+=`<rect x="${ml}" y="${y1}" width="${iw}" height="${y0-y1}" fill="${tints[i]}" opacity=".9"/>`;
+    if(from>0)g+=`<line x1="${ml}" x2="${ml+iw}" y1="${y0}" y2="${y0}" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+    if(y0-y1>=18)labels+=`<text class="lv" x="${ml+8}" y="${y1+15}">${L[3]} ${esc(L[2])}</text>`;
+    if(from>0)labels+=`<text class="th" x="${ml+iw-4}" y="${y0+13}" text-anchor="end">${from} XP</text>`;});
+  const line=pts.map((p,i)=>`${i?"L":"M"}${x(i)},${y(p.v)}`).join("");
+  const area=`${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z`;
+  g+=`<path d="${area}" fill="var(--ok)" opacity=".15"/><path d="${line}" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${last?6:4}" fill="${last?"var(--ok)":"var(--paper)"}" stroke="var(--ok)" stroke-width="2.5"/>`;
+    g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${pts.length>1&&i===0?"start":pts.length>1&&last?"end":"middle"}">Aula ${p.d}</text>`;});
+  g+=labels;
+  const lp=pts[pts.length-1],lx=x(pts.length-1),ly=y(lp.v);
+  g+=`<text x="${pts.length>1?lx-10:lx}" y="${Math.max(ly-12,mt+12)}" text-anchor="${pts.length>1?"end":"middle"}" style="font-size:13px;font-weight:900;fill:var(--ok);paint-order:stroke;stroke:var(--paper);stroke-width:4px">${lp.v} XP</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de XP acumulado por aula">${g}</svg>`;
+}
+try{new ResizeObserver(()=>renderChart()).observe(document.getElementById("chart"));}catch(e){}
 function renderHist(){
   if(!S.name){$("#hist").innerHTML=`<p class="empty">Escolha quem vai estudar para ver o placar.</p>`;return;}
   const rows=Object.values(S.prog.att).filter(a=>a&&a.score).sort((a,b)=>(b.day||0)-(a.day||0));
   $("#hist").innerHTML=rows.length?rows.map(a=>{const t=a.score.total||1,p=Math.round(a.score.ok/t*100);return`<div class="row"><span class="d">Aula ${esc(a.day)}</span><span class="t">${esc(a.title||"")}<small>${a.date?esc(fmt(a.date))+" · ":""}${a.done?"concluída":"em andamento"}</small><span class="bar"><i style="width:${p}%"></i></span></span><span class="s">${esc(a.score.ok)}/${esc(a.score.total)}</span></div>`;}).join(""):`<p class="empty">Nenhuma aula feita ainda.</p>`;
+  renderChart();
 }
 function start(){
   if(!S.lessons.length){renderBoard(null);renderEx();return;}
