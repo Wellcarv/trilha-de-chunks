@@ -128,7 +128,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .grid{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:0 auto}
 .hist{max-width:760px;margin-left:auto;margin-right:auto}
-.chartcard{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 12px 8px;margin-bottom:14px}
+.chartcard{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 12px 10px;margin-bottom:14px}
 .chartnow{display:flex;gap:10px;align-items:center;margin:0 4px 6px}
 .chartnow .e{font-size:30px}
 .chartnow b{display:block;font-size:17px}
@@ -197,7 +197,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
     </aside>
   </div>
   <section class="hist" data-tab="ranking" hidden><h2 class="tabh">Ranking da família</h2><div class="rankbox"></div></section>
-  <section class="hist" data-tab="evolucao" hidden><h2 class="tabh" id="histT">Sua evolução</h2><div class="chartcard" id="chartcard" hidden><div class="chartnow" id="chartnow"></div><div class="chart" id="chart"></div></div><div id="hist"></div></section>
+  <section class="hist" data-tab="evolucao" hidden><h2 class="tabh" id="histT">Sua evolução</h2><div class="chartcard" id="chartcard" hidden><div class="chartnow" id="chartnow"></div></div><div id="hist"></div></section>
 </main>
 <nav class="tabs" aria-label="Menu">
   <button data-go="aula" aria-current="page"><span>📝</span>Aula</button>
@@ -433,13 +433,14 @@ function renderSummary(){
   $("#redo").onclick=()=>{S.retry=null;S.items=[];S.queue=(L.exercises||[]).map(e=>({...e,extra:false}));S.i=0;renderEx();};
 }
 function renderChart(){
-  const card=$("#chartcard"),el=$("#chart");if(!card||!el)return;
+  const card=$("#chartcard"),el=$("#chart");if(!card)return;
   const rows=Object.values(S.prog.att||{}).filter(a=>a&&a.day).sort((a,b)=>a.day-b.day);
   if(!S.name||!rows.length){card.hidden=true;return;}
   card.hidden=false;
   let acc=0;const pts=[{d:0,v:0},...rows.map(a=>({d:a.day,v:(acc+=Number(a.bestXp)||0)}))];
   const lv=levelOf(acc);
   $("#chartnow").innerHTML=`<span class="e">${lv.emo}</span><span><b>Nível ${lv.n} · ${esc(lv.joke)}</b><small>${acc} XP${lv.to?` · faltam ${lv.to-acc} para o nível ${lv.n+1}`:" · nível máximo!"}</small></span>`;
+  if(!el)return;
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const ml=8,mr=14,mt=10,mb=24,iw=W-ml-mr,ih=H-mt-mb;
   const top=Math.max(100,(lv.to||acc*1.1));
