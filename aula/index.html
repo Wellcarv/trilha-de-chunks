@@ -29,6 +29,12 @@ h1{font:700 clamp(30px,5vw,46px)/1.05 Kalam,cursive;margin:0}
 .who b{background:var(--board2);border-radius:999px;padding:4px 12px;font-size:15px}
 .top select{font:600 16px Nunito,sans-serif;background:var(--board2);color:var(--chalk);border:1px solid #3f6f58;border-radius:10px;padding:8px 10px}
 .link{background:none;border:0;color:var(--hi);font:700 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:0}
+.info{margin-top:12px;border:1px dashed #4f7d66;border-radius:14px;padding:8px 14px}
+.info summary{cursor:pointer;font:800 16px Nunito,sans-serif;color:var(--hi);min-height:30px;display:flex;align-items:center;gap:8px;list-style:none}
+.info summary::-webkit-details-marker{display:none}
+.info summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+.info[open] summary::after{transform:rotate(180deg)}
+.info[open]{padding-bottom:14px}
 .lead{color:var(--chalk2);margin:6px 0 16px;font-size:16px}
 .chunks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 26px}
 .ch{border-top:1px dashed #4f7d66;padding-top:10px}
@@ -159,9 +165,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 <header class="board" data-tab="aula"><div class="wrap">
   <div class="top"><h1 id="title">Aula de chunks</h1>
     <div class="who"><span id="who"></span><select id="pick" aria-label="Escolher aula" hidden></select></div></div>
+  <details class="info" id="info" open><summary><span id="infoSum">📚 Chunks de hoje</span></summary>
   <p class="lead" id="lead">Carregando a aula…</p>
   <div class="chunks" id="chunks"></div>
   <ul class="rules" id="rules"></ul>
+  </details>
 </div></header>
 
 <main class="wrap">
@@ -325,6 +333,7 @@ function openLesson(L){
   const answered=new Set(S.items.filter(x=>!x.extra).map(x=>x.pt));
   for(const e of(L.exercises||[]))if(!answered.has(e.pt))q.push({...e,extra:false});
   S.queue=q;S.i=S.items.length;renderEx();
+  const inf=$("#info");if(inf){inf.open=S.items.length===0;$("#infoSum").textContent=`📚 Chunks de hoje (${(L.chunks||[]).length}) · ${S.items.length?"toque para rever":"leia antes de começar"}`;}
   try{history.replaceState(null,"","#"+L.id);}catch(e){}
 }
 function dots(){return`<div class="dots" aria-hidden="true">${S.queue.map((e,i)=>{const it=S.items[i];return`<i class="${it?(it.ok?(it.firstOk===false?"late":"ok"):"no"):""} ${i===S.i?"cur":""} ${e.extra?"x":""}"></i>`;}).join("")}</div>`;}
@@ -364,6 +373,7 @@ function check(){
   S.items[S.i]=item;
   if(e.redo&&item.ok){const o=S.items[e.orig];if(o)S.items[e.orig]={...o,ok:true,firstOk:false,tries:(o.tries||1)+1,prev:[...(o.prev||[]),{answer:o.answer,fix:o.fix}],fix:item.fix};}
   save();showFb(item,e,r);
+  const inf=$("#info");if(inf&&inf.open&&S.items.filter(Boolean).length===1){inf.open=false;$("#infoSum").textContent=`📚 Chunks de hoje (${(S.cur.chunks||[]).length}) · toque para rever`;}
 }
 const ZOA={write:["Melhor ler de novo… meu Deus 🙈","O professor acabou de desmaiar 😵","Quase! Mas quase não paga o aluguel 💸","Isso foi inglês ou português com sotaque? 🤔","Tá escrevendo com o cotovelo? 😂","Respira, toma um café e tenta de novo ☕","Shakespeare se revirou no túmulo 🪦","Errou feio, errou rude 😬"],
 listen:["Aumenta o som, que você não escutou direito 🔊","Tira o ouvido do modo avião ✈️","Seu ouvido tá de folga hoje? 👂","O áudio falou uma coisa, você ouviu outra 😅","Limpa o ouvido e tenta de novo 🧽","Foi o microfone ou foi você? 🎤"],
