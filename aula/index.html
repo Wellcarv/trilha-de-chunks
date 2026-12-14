@@ -113,19 +113,17 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .lvbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 2px}
 .lvbar i{display:block;height:100%;background:var(--late)}
 .up{background:var(--hi);color:#17211c;border-radius:12px;padding:8px 12px;font-weight:800;margin-top:8px}
-.rk{display:grid;grid-template-columns:30px 58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.rk .pos{font:700 22px Kalam,cursive;text-align:center}
-.badge{display:grid;justify-items:center;line-height:1.1}
-.badge .e{font-size:28px}
-.badge small{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
-.lvrow{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
-.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0 12px}
-.emos button{font-size:26px;padding:4px;min-height:46px;background:var(--bg);border:2px solid var(--line);border-radius:12px;justify-content:center}
-.emos button[aria-pressed=true]{border-color:var(--board);background:var(--okbg)}
-.me-emo{font-size:20px}
-.rk .nm small{display:block;color:var(--muted);font-size:14px}
-.rk .x{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rk.me{background:var(--okbg);border-radius:10px;padding-inline:8px}
+.rankbox{background:var(--board);color:var(--chalk);border-radius:16px;padding:6px 14px;border-bottom:8px solid #8a6a43}
+.rankbox .empty{color:var(--chalk2);padding:10px 0;margin:0}
+.rk{display:grid;grid-template-columns:26px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #4f7d66}
+.rk:last-child{border-bottom:0}
+.rk .pos{font-size:20px;text-align:center}
+.rk .badge .e{font-size:26px}
+.rk .badge small{color:var(--chalk2);font-size:11px}
+.rk .nm b{display:block;font:700 21px/1.1 Kalam,cursive;color:#fff}
+.rk .nm small{display:block;color:var(--chalk2);font-size:13px;line-height:1.25}
+.rk .x{font:700 20px Kalam,cursive;color:var(--hi);white-space:nowrap}
+.rk.me{background:var(--board2);border-radius:10px;margin-inline:-8px;padding-inline:8px;border-bottom-color:transparent}
 @media(prefers-reduced-motion:no-preference){.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
