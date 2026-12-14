@@ -114,6 +114,15 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .lvbar i{display:block;height:100%;background:var(--late)}
 .up{background:var(--hi);color:#17211c;border-radius:12px;padding:8px 12px;font-weight:800;margin-top:8px}
 .page.plain{background-image:none}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+.grid{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:0 auto}
+.hist{max-width:760px;margin-left:auto;margin-right:auto}
+.tabh{font:700 30px/1.1 Kalam,cursive;margin:6px 0 14px}
+.side #media .vid:first-child{margin-top:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.tabs button{display:grid;justify-items:center;gap:2px;background:none;border:0;border-radius:12px;padding:6px 2px;min-height:52px;font:800 12px Nunito,sans-serif;color:var(--muted)}
+.tabs button span{font-size:22px;line-height:1}
+.tabs button[aria-current=page]{color:var(--board);background:var(--okbg)}
 .lvrow{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
 .emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0 12px}
 .emos button{font-size:26px;padding:4px;min-height:46px;background:var(--bg);border:2px solid var(--line);border-radius:12px;justify-content:center}
@@ -136,7 +145,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 </style>
 </head>
 <body>
-<header class="board"><div class="wrap">
+<header class="board" data-tab="aula"><div class="wrap">
   <div class="top"><h1 id="title">Aula de chunks</h1>
     <div class="who"><span id="who"></span><select id="pick" aria-label="Escolher aula" hidden></select></div></div>
   <p class="lead" id="lead">Carregando a aula…</p>
@@ -146,7 +155,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 
 <main class="wrap">
   <div class="grid">
-    <div>
+    <div data-tab="aula">
     <details class="how"><summary>Como funciona</summary>
       <div class="mini">
         <div><b>1. Leia o quadro</b><span>chunks do dia</span></div>
@@ -159,13 +168,20 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
     </details>
     <section class="page" id="ex" aria-live="polite"><p class="empty">Carregando…</p></section>
     </div>
-    <aside class="side">
+    <aside class="side" data-tab="videos" hidden>
+      <h2 class="tabh">Vídeos do dia</h2>
       <div id="media"></div>
     </aside>
   </div>
-  <section class="hist"><h2>Ranking da família</h2><div class="rankbox"></div></section>
-  <section class="hist"><h2 id="histT">Sua evolução</h2><div id="hist"></div></section>
+  <section class="hist" data-tab="ranking" hidden><h2 class="tabh">Ranking da família</h2><div class="rankbox"></div></section>
+  <section class="hist" data-tab="evolucao" hidden><h2 class="tabh" id="histT">Sua evolução</h2><div id="hist"></div></section>
 </main>
+<nav class="tabs" aria-label="Menu">
+  <button data-go="aula" aria-current="page"><span>📝</span>Aula</button>
+  <button data-go="videos"><span>🎬</span>Vídeos</button>
+  <button data-go="ranking"><span>🏆</span>Ranking</button>
+  <button data-go="evolucao"><span>📈</span>Evolução</button>
+</nav>
 
 <script>
 {
@@ -191,6 +207,13 @@ const EMOJIS=["😎","🤓","🦁","🐼","🦊","🐸","🐶","🐱","🦄","�
 const meta=n=>LS.get("m."+n,{});
 const myEmoji=()=>meta(S.name).emoji||"";
 function emoPicker(cur){return`<div class="emos" role="group" aria-label="Escolha um emoji">${EMOJIS.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`;}
+function showTab(t){
+  document.querySelectorAll("[data-tab]").forEach(el=>el.hidden=el.dataset.tab!==t);
+  document.querySelectorAll("[data-go]").forEach(b=>{if(b.dataset.go===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  if(t==="ranking")loadRank();
+  scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 function renderRanks(){
   const html=!RANK_URL?`<p class="empty">O ranking da família ainda não foi ligado.</p>`:!S.board?`<p class="empty">Carregando o ranking…</p>`:!S.board.length?`<p class="empty">Ninguém terminou uma aula ainda. Seja o primeiro!</p>`:
     S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();const last=S.board.length>=3&&i===Math.min(S.board.length,20)-1;return`${i===3?`<div class="zone">— ZONA DE PERIGO 🐢 —</div>`:""}<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="ring">${esc(r.emoji||lv.emo)}</span><span class="nm"><b>${esc(r.name)}</b><span class="chip">${lv.emo} Nível ${lv.n} · ${esc(lv.joke)}${last?" · 🐢":""}</span></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
@@ -274,7 +297,7 @@ function renderBoard(L){
   $("#chunks").innerHTML=L?(L.chunks||[]).map(c=>`<div class="ch"><b>${esc(c.en)}</b><span class="pt">${esc(c.pt)}</span>${c.ex?`<div class="ex">${esc(c.ex)}${c.exPt?` · ${esc(c.exPt)}`:""}</div>`:""}</div>`).join(""):"";
   $("#rules").innerHTML=L?(L.rules||[]).map(r=>`<li>${esc(r)}</li>`).join(""):"";
   const vid=(v,cls,k)=>{if(!v||!v.title)return"";const u=/^https:\/\//.test(v.url||"")&&!/results\?|search_query|\/search/.test(v.url)?v.url:"";const inner=`<span class="k">${k}</span><b>${esc(v.title)}</b>${v.where?`<span class="hint">${esc(v.where)}</span>`:""}${v.how?`<p>${esc(v.how)}</p>`:""}${(v.lines||[]).length?`<ol>${v.lines.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}`;return u?`<a class="vid ${cls}" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="vid ${cls}">${inner}</div>`;};
-  $("#media").innerHTML=L?vid(L.shadow,"","Shadowing · ouça e repita junto")+vid(L.fun,"fun","Para rir · vídeo curto"):"";
+  const mh=L?vid(L.shadow,"","Shadowing · ouça e repita junto")+vid(L.fun,"fun","Para rir · vídeo curto"):"";$("#media").innerHTML=mh||`<p class="empty">A aula de hoje não tem vídeo.</p>`;
 }
 function isDone(L){const a=S.prog.att[L.id];if(!a||!Array.isArray(a.items))return false;const m=a.items.filter(x=>x&&!x.extra);return m.length>=(L.exercises||[]).length&&m.every(x=>x.ok);}
 function unlocked(L){return S.lessons.filter(l=>l.day<L.day).every(isDone);}
@@ -365,7 +388,8 @@ function renderSummary(){
   ${miss.map(x=>{const p=(x.prev&&x.prev[0])||{};return`<div class="miss"><span class="yours"><s>${esc(p.answer||"")}</s></span><b>${esc(x.fix)}</b></div>`;}).join("")}
   <div class="btns"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Mandar resultado no WhatsApp</a>${nx?`<button class="pri" id="nextL">Ir para a aula ${esc(nx.day)}</button>`:""}<button class="sec" id="redo">Refazer esta aula</button></div>
   ${nx?"":`<p class="hint" style="margin-top:10px">A próxima aula chega amanhã de manhã.</p>`}
-  <h3 style="font:700 24px Kalam,cursive;margin:18px 0 4px">Ranking da família</h3><div class="rankbox"></div></div>`;
+  <div class="btns"><button class="sec" id="seeRank">🏆 Ver ranking da família</button></div></div>`;
+  $("#seeRank").onclick=()=>showTab("ranking");
   renderRanks();postRank(L);
   if(nx)$("#nextL").onclick=()=>{openLesson(nx);scrollTo(0,0);};
   $("#redo").onclick=()=>{S.retry=null;S.items=[];S.queue=(L.exercises||[]).map(e=>({...e,extra:false}));S.i=0;renderEx();};
