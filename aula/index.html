@@ -29,6 +29,8 @@ h1{font:700 clamp(30px,5vw,46px)/1.05 Kalam,cursive;margin:0}
 .who b{background:var(--board2);border-radius:999px;padding:4px 12px;font-size:15px}
 .top select{font:600 16px Nunito,sans-serif;background:var(--board2);color:var(--chalk);border:1px solid #3f6f58;border-radius:10px;padding:8px 10px}
 .link{background:none;border:0;color:var(--hi);font:700 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px;min-height:0}
+.ver{font:800 12px Nunito,sans-serif;color:var(--chalk2);border:1px solid #4f7d66;border-radius:999px;padding:2px 8px}
+.ver:empty{display:none}
 .info{margin-top:12px;border:1px dashed #4f7d66;border-radius:14px;padding:8px 14px}
 .info summary{cursor:pointer;font:800 16px Nunito,sans-serif;color:var(--hi);min-height:30px;display:flex;align-items:center;gap:8px;list-style:none}
 .info summary::-webkit-details-marker{display:none}
@@ -164,7 +166,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 <body>
 <header class="board" data-tab="aula"><div class="wrap">
   <div class="top"><h1 id="title">Aula de chunks</h1>
-    <div class="who"><span id="who"></span><select id="pick" aria-label="Escolher aula" hidden></select></div></div>
+    <div class="who"><span id="who"></span><span class="ver" id="ver"></span><select id="pick" aria-label="Escolher aula" hidden></select></div></div>
   <details class="info" id="info" open><summary><span id="infoSum">📚 Chunks de hoje</span></summary>
   <p class="lead" id="lead">Carregando a aula…</p>
   <div class="chunks" id="chunks"></div>
@@ -468,7 +470,9 @@ function start(){
 }
 loadProg();renderWho();loadRank();
 fetch("lessons.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{
-  S.lessons=(Array.isArray(list)?list:[]).filter(l=>l&&l.id&&Array.isArray(l.exercises)).sort((a,b)=>a.day-b.day);start();
+  S.lessons=(Array.isArray(list)?list:[]).filter(l=>l&&l.id&&Array.isArray(l.exercises)).sort((a,b)=>a.day-b.day);
+  const top=S.lessons.length?S.lessons[S.lessons.length-1].day:0;$("#ver").textContent=top?`v0.${String(Math.floor(top/100)).padStart(2,"0")}.${String(top%100).padStart(2,"0")}`:"";
+  start();
 }).catch(()=>{$("#lead").textContent="Não consegui carregar as aulas. Confira a internet e recarregue a página.";$("#ex").innerHTML=`<p class="empty">Sem conexão com as aulas.</p>`;});
 }
 </script>
