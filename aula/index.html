@@ -431,7 +431,7 @@ function renderChart(){
   const rows=Object.values(S.prog.att||{}).filter(a=>a&&a.day).sort((a,b)=>a.day-b.day);
   if(!S.name||!rows.length){card.hidden=true;return;}
   card.hidden=false;
-  let acc=0;const pts=rows.map(a=>({d:a.day,v:(acc+=Number(a.bestXp)||0)}));
+  let acc=0;const pts=[{d:0,v:0},...rows.map(a=>({d:a.day,v:(acc+=Number(a.bestXp)||0)}))];
   const lv=levelOf(acc);
   $("#chartnow").innerHTML=`<span class="e">${lv.emo}</span><span><b>Nível ${lv.n} · ${esc(lv.joke)}</b><small>${acc} XP${lv.to?` · faltam ${lv.to-acc} para o nível ${lv.n+1}`:" · nível máximo!"}</small></span>`;
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
@@ -450,8 +450,10 @@ function renderChart(){
   const line=pts.map((p,i)=>`${i?"L":"M"}${x(i)},${y(p.v)}`).join("");
   const area=`${line}L${x(pts.length-1)},${y(0)}L${x(0)},${y(0)}Z`;
   g+=`<path d="${area}" fill="var(--ok)" opacity=".15"/><path d="${line}" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${last?6:4}" fill="${last?"var(--ok)":"var(--paper)"}" stroke="var(--ok)" stroke-width="2.5"/>`;
-    g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${pts.length>1&&i===0?"start":pts.length>1&&last?"end":"middle"}">Aula ${p.d}</text>`;});
+  const step=Math.max(1,Math.ceil((pts.length-1)/Math.max(1,Math.floor(iw/60))));
+  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${last?6:i===0?3:4}" fill="${last?"var(--ok)":"var(--paper)"}" stroke="var(--ok)" stroke-width="2.5"/>`;
+    if(i===0||last||(i%step===0&&pts.length-1-i>=step/2))g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?"start":last?"end":"middle"}">${i===0?"Início":"Aula "+p.d}</text>`;});
+  g+=`<line x1="${ml}" x2="${ml+iw}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><text class="th" x="${ml+iw-4}" y="${y(0)-4}" text-anchor="end">0 XP</text>`;
   g+=labels;
   const lp=pts[pts.length-1],lx=x(pts.length-1),ly=y(lp.v);
   g+=`<text x="${pts.length>1?lx-10:lx}" y="${Math.max(ly-12,mt+12)}" text-anchor="${pts.length>1?"end":"middle"}" style="font-size:13px;font-weight:900;fill:var(--ok);paint-order:stroke;stroke:var(--paper);stroke-width:4px">${lp.v} XP</text>`;
