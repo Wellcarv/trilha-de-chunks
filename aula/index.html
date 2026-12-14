@@ -119,6 +119,10 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .badge .e{font-size:28px}
 .badge small{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
 .lvrow{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0 12px}
+.emos button{font-size:26px;padding:4px;min-height:46px;background:var(--bg);border:2px solid var(--line);border-radius:12px;justify-content:center}
+.emos button[aria-pressed=true]{border-color:var(--board);background:var(--okbg)}
+.me-emo{font-size:20px}
 .rk .nm small{display:block;color:var(--muted);font-size:14px}
 .rk .x{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rk.me{background:var(--okbg);border-radius:10px;padding-inline:8px}
@@ -177,14 +181,18 @@ function totalXp(){return Object.values(S.prog.att||{}).reduce((t,a)=>t+(Number(
 function levelOf(xp){let i=0;for(let k=0;k<LEVELS.length;k++)if(xp>=LEVELS[k][0])i=k;const nx=LEVELS[i+1];return{n:i+1,name:LEVELS[i][1],joke:LEVELS[i][2],emo:LEVELS[i][3],xp,from:LEVELS[i][0],to:nx?nx[0]:null};}
 function lvBar(lv){const pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100;return`<div class="lvbar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hint" style="margin:0">${lv.to?`Faltam ${lv.to-lv.xp} XP para o nível ${lv.n+1}`:"Nível máximo!"}</div>`;}
 S.board=null;
+const EMOJIS=["😎","🤓","🦁","🐼","🦊","🐸","🐶","🐱","🦄","🐯","🐵","🐻","🤠","👑","🚀","⚽","🎸","🌮","🍕","🌴","💃","🧔","👩","👧"];
+const meta=n=>LS.get("m."+n,{});
+const myEmoji=()=>meta(S.name).emoji||"";
+function emoPicker(cur){return`<div class="emos" role="group" aria-label="Escolha um emoji">${EMOJIS.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`;}
 function renderRanks(){
   const html=!RANK_URL?`<p class="empty">O ranking da família ainda não foi ligado.</p>`:!S.board?`<p class="empty">Carregando o ranking…</p>`:!S.board.length?`<p class="empty">Ninguém terminou uma aula ainda. Seja o primeiro!</p>`:
-    S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();return`<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="badge"><span class="e">${lv.emo}</span><small>Nível ${lv.n}</small></span><span class="nm"><b>${esc(r.name)}</b><small>${esc(lv.joke)}${S.board.length>=3&&i===S.board.length-1?" · 🐢 lanterninha":""}</small></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
+    S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();return`<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="badge"><span class="e">${esc(r.emoji||lv.emo)}</span><small>Nível ${lv.n}</small></span><span class="nm"><b>${esc(r.name)}</b><small>${esc(lv.joke)}${S.board.length>=3&&i===S.board.length-1?" · 🐢 lanterninha":""}</small></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
   document.querySelectorAll(".rankbox").forEach(el=>el.innerHTML=html);
 }
 function loadRank(){if(!RANK_URL){renderRanks();return;}fetch(RANK_URL).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{S.board=S.board||[];renderRanks();});}
 function postRank(L){const a=S.prog.att[L.id];if(!RANK_URL||!S.name||!a||!a.done)return;
-  fetch(RANK_URL,{method:"POST",body:JSON.stringify({name:S.name,lesson:L.id,day:L.day,firstOk:a.score.ok,retryOk:a.score.retryOk,total:a.score.total,xp:a.bestXp})}).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{});}
+  fetch(RANK_URL,{method:"POST",body:JSON.stringify({name:S.name,emoji:myEmoji(),lesson:L.id,day:L.day,firstOk:a.score.ok,retryOk:a.score.retryOk,total:a.score.total,xp:a.bestXp})}).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{});}
 const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}/${p[1]}`:d;};
 
 /* profiles */
@@ -192,14 +200,25 @@ const people=()=>LS.get("people",[]);
 function loadProg(){S.prog=S.name?LS.get("p."+S.name,{att:{}}):{att:{}};}
 function saveProg(){if(S.name) LS.set("p."+S.name,S.prog);}
 function setName(n){n=n.trim().slice(0,30); if(!n) return; const ps=people(); if(!ps.includes(n)){ps.push(n);LS.set("people",ps);} S.name=n; LS.set("cur",n); loadProg(); renderWho(); S.cur=null; start();}
-function renderWho(){ const lv=levelOf(totalXp());$("#who").innerHTML=S.name?`<b>${esc(S.name)} · ${lv.emo} Nível ${lv.n} · ${lv.xp} XP</b><button class="link" id="swap">trocar</button>`:""; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();askName();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
+function renderWho(){ const lv=levelOf(totalXp());$("#who").innerHTML=S.name?`<b><span class="me-emo">${myEmoji()||lv.emo}</span> ${esc(S.name)} · Nível ${lv.n} · ${lv.xp} XP</b><button class="link" id="emo">emoji</button><button class="link" id="swap">trocar</button>`:"";
+  const eb=$("#emo"); if(eb) eb.onclick=pickEmoji; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();askName();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
+function pickEmoji(){
+  const cur=myEmoji();
+  $("#ex").innerHTML=`<p class="q">Seu emoji</p><p class="hint">Aparece ao lado do seu nome no ranking. Toque de novo para tirar.</p>${emoPicker(cur)}<div class="btns"><button class="pri" id="emoOk">Pronto</button></div>`;
+  let chosen=cur; $("#ex").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.e?"":b.dataset.e;$("#ex").querySelectorAll("[data-e]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.e===chosen)));});
+  $("#emoOk").onclick=()=>{LS.set("m."+S.name,{...meta(S.name),emoji:chosen});renderWho();if(S.cur)openLesson(S.cur);else start();resendRank();};
+}
+function resendRank(){const done=S.lessons.filter(l=>S.prog.att[l.id]&&S.prog.att[l.id].done);if(done.length)postRank(done[done.length-1]);}
 function askName(){
   const ps=people();
   $("#ex").innerHTML=`<p class="q">Quem vai estudar?</p><p class="hint">Cada pessoa tem o próprio placar neste aparelho. Use sempre o mesmo nome.</p>
   ${ps.length?`<div class="people">${ps.map(p=>`<button class="sec" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div><p class="hint">ou digite um nome novo:</p>`:""}
-  <form id="nf" class="ansrow"><input class="name" id="nm" placeholder="Seu nome" autocomplete="given-name" maxlength="30"><button class="pri" type="submit">Começar</button></form>`;
+  <form id="nf"><input class="name" id="nm" placeholder="Seu nome" autocomplete="given-name" maxlength="30">
+  <p class="hint" style="margin:12px 0 0">Escolha um emoji para o ranking (opcional):</p>${emoPicker("")}
+  <button class="pri" type="submit">Começar</button></form>`;
+  let chosen=""; $("#nf").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.e?"":b.dataset.e;$("#nf").querySelectorAll("[data-e]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.e===chosen)));});
   $("#ex").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setName(b.dataset.p));
-  $("#nf").onsubmit=ev=>{ev.preventDefault();setName($("#nm").value);};
+  $("#nf").onsubmit=ev=>{ev.preventDefault();const n=$("#nm").value.trim().slice(0,30);if(!n)return;if(chosen)LS.set("m."+n,{...meta(n),emoji:chosen});setName(n);};
   renderHist();
 }
 
