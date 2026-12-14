@@ -114,6 +114,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .lvbar i{display:block;height:100%;background:var(--late)}
 .up{background:var(--hi);color:#17211c;border-radius:12px;padding:8px 12px;font-weight:800;margin-top:8px}
 .page.plain{background-image:none}
+.lvrow{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0 12px}
+.emos button{font-size:26px;padding:4px;min-height:46px;background:var(--bg);border:2px solid var(--line);border-radius:12px;justify-content:center}
+.emos button[aria-pressed=true]{border-color:var(--board);background:var(--okbg)}
+.me-emo{font-size:20px}
 .badge{display:grid;justify-items:center;line-height:1.1}
 .badge .e{font-size:30px}
 .badge small{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
