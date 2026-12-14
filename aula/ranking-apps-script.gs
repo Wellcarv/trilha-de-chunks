@@ -1,12 +1,13 @@
 // Ranking da família da Aula de chunks.
-// Cole este código no Apps Script de uma planilha Google (Extensões → Apps Script)
+// Projeto do Apps Script ligado à planilha "Ranking Aula de Chunks" (SHEET_ID abaixo)
 // e publique como App da Web (Executar como: eu · Quem pode acessar: Qualquer pessoa).
 // A planilha guarda uma linha por pessoa e aula; o site soma o XP de cada pessoa.
 
+const SHEET_ID = '1FOLL2X84tewo8H3lfvY-WY2qRtCUwhQJzdb-ThjJiT0';
 const SHEET = 'Ranking';
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let s = ss.getSheetByName(SHEET);
   if (!s) {
     s = ss.insertSheet(SHEET);
