@@ -113,17 +113,17 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .lvbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 2px}
 .lvbar i{display:block;height:100%;background:var(--late)}
 .up{background:var(--hi);color:#17211c;border-radius:12px;padding:8px 12px;font-weight:800;margin-top:8px}
-.rankbox{background:var(--board);color:var(--chalk);border-radius:16px;padding:6px 14px;border-bottom:8px solid #8a6a43}
-.rankbox .empty{color:var(--chalk2);padding:10px 0;margin:0}
-.rk{display:grid;grid-template-columns:26px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #4f7d66}
-.rk:last-child{border-bottom:0}
-.rk .pos{font-size:20px;text-align:center}
-.rk .badge .e{font-size:26px}
-.rk .badge small{color:var(--chalk2);font-size:11px}
-.rk .nm b{display:block;font:700 21px/1.1 Kalam,cursive;color:#fff}
-.rk .nm small{display:block;color:var(--chalk2);font-size:13px;line-height:1.25}
-.rk .x{font:700 20px Kalam,cursive;color:var(--hi);white-space:nowrap}
-.rk.me{background:var(--board2);border-radius:10px;margin-inline:-8px;padding-inline:8px;border-bottom-color:transparent}
+.page.plain{background-image:none}
+.rankbox{display:grid;gap:8px;background:var(--bg);padding:6px 0;border-radius:16px}
+.rankbox .empty{margin:0;padding:8px 0}
+.rk{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.rk .pos{font-weight:900;font-size:18px;text-align:center}
+.rk .ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--line)}
+.rk .nm b{display:block;font-size:17px}
+.rk .chip{display:inline-block;font-size:12px;font-weight:800;line-height:1.3;border-radius:10px;padding:2px 8px;background:#fff3c4;color:#6b4f00;margin-top:3px}
+.rk .x{font-weight:900;color:var(--ok);white-space:nowrap}
+.rk.me{border-color:var(--board);background:var(--okbg)}
+.zone{font-size:12px;font-weight:800;color:var(--red);text-align:center;letter-spacing:.06em;margin:2px 0}
 @media(prefers-reduced-motion:no-preference){.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -185,7 +185,7 @@ const myEmoji=()=>meta(S.name).emoji||"";
 function emoPicker(cur){return`<div class="emos" role="group" aria-label="Escolha um emoji">${EMOJIS.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===cur}">${e}</button>`).join("")}</div>`;}
 function renderRanks(){
   const html=!RANK_URL?`<p class="empty">O ranking da família ainda não foi ligado.</p>`:!S.board?`<p class="empty">Carregando o ranking…</p>`:!S.board.length?`<p class="empty">Ninguém terminou uma aula ainda. Seja o primeiro!</p>`:
-    S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();return`<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="badge"><span class="e">${esc(r.emoji||lv.emo)}</span><small>Nível ${lv.n}</small></span><span class="nm"><b>${esc(r.name)}</b><small>${esc(lv.joke)}${S.board.length>=3&&i===S.board.length-1?" · 🐢 lanterninha":""}</small></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
+    S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();const last=S.board.length>=3&&i===Math.min(S.board.length,20)-1;return`${i===3?`<div class="zone">— ZONA DE PERIGO 🐢 —</div>`:""}<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="ring">${esc(r.emoji||lv.emo)}</span><span class="nm"><b>${esc(r.name)}</b><span class="chip">${lv.emo} Nível ${lv.n} · ${esc(lv.joke)}${last?" · 🐢":""}</span></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
   document.querySelectorAll(".rankbox").forEach(el=>el.innerHTML=html);
 }
 function loadRank(){if(!RANK_URL){renderRanks();return;}fetch(RANK_URL).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{S.board=S.board||[];renderRanks();});}
@@ -287,7 +287,7 @@ function openLesson(L){
 function dots(){return`<div class="dots" aria-hidden="true">${S.queue.map((e,i)=>{const it=S.items[i];return`<i class="${it?(it.ok?(it.firstOk===false?"late":"ok"):"no"):""} ${i===S.i?"cur":""} ${e.extra?"x":""}"></i>`;}).join("")}</div>`;}
 
 function renderEx(){
-  const box=$("#ex"),L=S.cur;
+  const box=$("#ex"),L=S.cur;box.classList.remove("plain");
   if(!L){box.innerHTML=`<p class="empty">Nenhuma aula ainda.</p>`;return;}
   if(S.i>=S.queue.length){
     const pend=S.items.map((x,i)=>({x,i})).filter(o=>o.x&&!o.x.extra&&!o.x.ok);
@@ -350,6 +350,7 @@ function renderSummary(){
   const miss=main.filter(x=>x.firstOk===false),nx=S.lessons.find(l=>l.day>L.day);
   save();const after=levelOf(totalXp()),gained=lessonXp(S.items),seen=Number(S.prog.seenLevel)||1,leveled=after.n>seen;if(after.n!==seen){S.prog.seenLevel=after.n;saveProg();}
   const txt=`📚 Aula ${L.day} de inglês — ${S.name}\n✅ Acertos de primeira: ${ok}/${total} — ${roast(ok,total)}\n${levelOf(totalXp()).emo} Nível ${levelOf(totalXp()).n}: ${levelOf(totalXp()).joke}${later?`\n🔁 Acertou tentando de novo: ${later}`:""}${miss.length?`\n\nFrases que errei:\n${miss.map(x=>`• ${x.fix}`).join("\n")}`:""}\n\nFaça a aula também: ${location.origin+location.pathname}#${L.id}`;
+  $("#ex").classList.add("plain");
   $("#ex").innerHTML=`<div>${dots()}<div class="kicker">Aula ${esc(L.day)} concluída · ${esc(S.name)}</div>
   <div class="big">${ok} de ${total}</div><p style="margin:2px 0 0;font:700 22px/1.3 Kalam,cursive">${esc(roast(ok,total))}</p><p style="margin:6px 0 0">${ok===total?"Tudo certo de primeira. Mandou muito bem!":"Você refez todas as que errou. Leia em voz alta a versão certa das frases abaixo."}${later?` Você acertou mais ${later} tentando de novo.`:""}</p>
   <div class="lvrow"><span class="badge"><span class="e">${after.emo}</span><small>Nível ${after.n}</small></span><span><b>${esc(after.joke)}</b><br><span class="xpline" style="margin:0">${gained>0?`+${gained} XP nesta aula · `:""}${after.xp} XP</span></span></div>${lvBar(after)}${leveled?`<div class="up">Subiu de nível! Agora: ${after.emo} ${esc(after.joke)} 🎉</div>`:""}
