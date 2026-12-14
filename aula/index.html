@@ -157,7 +157,7 @@ const norm=s=>words(s).join(" ");
 const S={lessons:[],cur:null,name:LS.get("cur",""),prog:{},queue:[],i:0,items:[],retry:null,mode:LS.get("mode","auto"),gesture:false};
 addEventListener("pointerdown",()=>{S.gesture=true;},true);addEventListener("keydown",()=>{S.gesture=true;},true);
 const modeFor=i=>i%2===0?"write":"listen";
-const RANK_URL="";
+const RANK_URL="https://script.google.com/macros/s/AKfycbxDedSEboqTXQY4MjJLfk6aok6Oc2mkt7k17kf3PZEREnDyGPtoR_AP5eVJtjokl4QH/exec";
 const LEVELS=[[0,"Iniciante"],[100,"Básico"],[250,"Pré-intermediário"],[500,"Intermediário"],[900,"Avançado"],[1500,"Fluente"]];
 function lessonXp(items){const m=items.filter(x=>x&&!x.extra);const f=m.filter(x=>x.ok&&x.firstOk!==false).length,r=m.filter(x=>x.ok&&x.firstOk===false).length;const done=m.length>0&&m.every(x=>x.ok);return f*10+r*5+(done?20:0)+(done&&r===0?20:0);}
 function totalXp(){return Object.values(S.prog.att||{}).reduce((t,a)=>t+(Number(a.bestXp)||0),0);}
