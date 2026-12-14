@@ -137,7 +137,7 @@ const words=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:
 const norm=s=>words(s).join(" ");
 const S={lessons:[],cur:null,name:LS.get("cur",""),prog:{},queue:[],i:0,items:[],retry:null,mode:LS.get("mode","auto"),gesture:false};
 addEventListener("pointerdown",()=>{S.gesture=true;},true);addEventListener("keydown",()=>{S.gesture=true;},true);
-const modeFor=i=>S.mode==="auto"?(i%2===0?"write":"listen"):S.mode;
+const modeFor=i=>i%2===0?"write":"listen";
 const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}/${p[1]}`:d;};
 
 /* profiles */
@@ -231,8 +231,7 @@ function renderEx(){
     for(const o of pend){const ex=(L.exercises||[]).find(z=>z.pt===o.x.pt)||o.x;S.queue.push({...ex,extra:true,redo:true,orig:o.i});}
   }
   const e=S.queue[S.i],n=(L.exercises||[]).length,k=S.queue.slice(0,S.i+1).filter(x=>!x.extra).length,listen=modeFor(S.i)==="listen";
-  box.innerHTML=`<div class="modes" role="group" aria-label="Tipo de exercício">${[["auto","Alternar"],["write","Só escrita"],["listen","Só falada"]].map(([m,l])=>`<button data-m="${m}" aria-pressed="${S.mode===m}">${l}</button>`).join("")}</div>
-  ${dots()}<div class="kicker">${e.redo?"Refaça: você errou esta antes":e.extra?"Reforço":`Frase ${k} de ${n}`}${S.retry?` · tentativa ${(S.retry.tries||1)+1}`:""} · ${listen?"falada: ouça e repita":"escrita: traduza"}</div>
+  box.innerHTML=`${dots()}<div class="kicker">${e.redo?"Refaça: você errou esta antes":e.extra?"Reforço":`Frase ${k} de ${n}`}${S.retry?` · tentativa ${(S.retry.tries||1)+1}`:""} · ${listen?"falada: ouça e repita":"escrita: traduza"}</div>
   ${listen?`<p class="q">Ouça e repita em inglês</p><div class="listen"><button class="play" id="play" aria-label="Ouvir a frase">${IC.sound}</button><button class="sec" id="slowb">Devagar</button><button class="sec" id="showb">Mostrar a frase</button></div><p class="reveal" id="revealed" hidden>${esc(e.en)}</p><p class="aud"></p>`
     :`<p class="q">${esc(e.pt)}</p>${e.hint?`<p class="hint">Dica: ${esc(e.hint)}</p>`:""}`}
   <label for="ans" class="hint" style="margin:0 0 6px;display:block">${listen?"Fale no microfone o que você ouviu (ou digite)":"Escreva em inglês"}</label>
