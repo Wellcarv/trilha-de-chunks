@@ -101,6 +101,15 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .miss{border-left:4px solid var(--red);padding:4px 0 4px 12px;font-size:15px;margin-top:8px}
 .miss b{display:block}
 .people{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.xpline{font-weight:800;color:var(--ok);margin:10px 0 4px}
+.lvbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.lvbar i{display:block;height:100%;background:var(--late)}
+.up{background:var(--hi);color:#17211c;border-radius:12px;padding:8px 12px;font-weight:800;margin-top:8px}
+.rk{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rk .pos{font:700 22px Kalam,cursive;text-align:center}
+.rk .nm small{display:block;color:var(--muted);font-size:14px}
+.rk .x{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk.me{background:var(--okbg);border-radius:10px;padding-inline:8px}
 @media(prefers-reduced-motion:no-preference){.fb{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -132,6 +141,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
       <div id="media"></div>
     </aside>
   </div>
+  <section class="hist"><h2>Ranking da família</h2><div class="rankbox"></div></section>
   <section class="hist"><h2 id="histT">Sua evolução</h2><div id="hist"></div></section>
 </main>
 
@@ -147,6 +157,21 @@ const norm=s=>words(s).join(" ");
 const S={lessons:[],cur:null,name:LS.get("cur",""),prog:{},queue:[],i:0,items:[],retry:null,mode:LS.get("mode","auto"),gesture:false};
 addEventListener("pointerdown",()=>{S.gesture=true;},true);addEventListener("keydown",()=>{S.gesture=true;},true);
 const modeFor=i=>i%2===0?"write":"listen";
+const RANK_URL="";
+const LEVELS=[[0,"Iniciante"],[100,"Básico"],[250,"Pré-intermediário"],[500,"Intermediário"],[900,"Avançado"],[1500,"Fluente"]];
+function lessonXp(items){const m=items.filter(x=>x&&!x.extra);const f=m.filter(x=>x.ok&&x.firstOk!==false).length,r=m.filter(x=>x.ok&&x.firstOk===false).length;const done=m.length>0&&m.every(x=>x.ok);return f*10+r*5+(done?20:0)+(done&&r===0?20:0);}
+function totalXp(){return Object.values(S.prog.att||{}).reduce((t,a)=>t+(Number(a.bestXp)||0),0);}
+function levelOf(xp){let i=0;for(let k=0;k<LEVELS.length;k++)if(xp>=LEVELS[k][0])i=k;const nx=LEVELS[i+1];return{n:i+1,name:LEVELS[i][1],xp,from:LEVELS[i][0],to:nx?nx[0]:null};}
+function lvBar(lv){const pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100;return`<div class="lvbar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hint" style="margin:0">${lv.to?`Faltam ${lv.to-lv.xp} XP para o nível ${lv.n+1}`:"Nível máximo!"}</div>`;}
+S.board=null;
+function renderRanks(){
+  const html=!RANK_URL?`<p class="empty">O ranking da família ainda não foi ligado.</p>`:!S.board?`<p class="empty">Carregando o ranking…</p>`:!S.board.length?`<p class="empty">Ninguém terminou uma aula ainda. Seja o primeiro!</p>`:
+    S.board.slice(0,20).map((r,i)=>{const lv=levelOf(Number(r.xp)||0);const me=S.name&&String(r.name).toLowerCase()===S.name.toLowerCase();return`<div class="rk ${me?"me":""}"><span class="pos">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${esc(r.name)}</b><small>Nível ${lv.n} · ${esc(lv.name)} · ${esc(r.lessons)} aula${r.lessons==1?"":"s"}</small></span><span class="x">${esc(lv.xp)} XP</span></div>`;}).join("");
+  document.querySelectorAll(".rankbox").forEach(el=>el.innerHTML=html);
+}
+function loadRank(){if(!RANK_URL){renderRanks();return;}fetch(RANK_URL).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{S.board=S.board||[];renderRanks();});}
+function postRank(L){const a=S.prog.att[L.id];if(!RANK_URL||!S.name||!a||!a.done)return;
+  fetch(RANK_URL,{method:"POST",body:JSON.stringify({name:S.name,lesson:L.id,day:L.day,firstOk:a.score.ok,retryOk:a.score.retryOk,total:a.score.total,xp:a.bestXp})}).then(r=>r.json()).then(d=>{if(d&&Array.isArray(d.board))S.board=d.board;renderRanks();}).catch(()=>{});}
 const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}/${p[1]}`:d;};
 
 /* profiles */
@@ -154,7 +179,7 @@ const people=()=>LS.get("people",[]);
 function loadProg(){S.prog=S.name?LS.get("p."+S.name,{att:{}}):{att:{}};}
 function saveProg(){if(S.name) LS.set("p."+S.name,S.prog);}
 function setName(n){n=n.trim().slice(0,30); if(!n) return; const ps=people(); if(!ps.includes(n)){ps.push(n);LS.set("people",ps);} S.name=n; LS.set("cur",n); loadProg(); renderWho(); S.cur=null; start();}
-function renderWho(){ $("#who").innerHTML=S.name?`<b>${esc(S.name)}</b><button class="link" id="swap">trocar</button>`:""; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();askName();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
+function renderWho(){ const lv=levelOf(totalXp());$("#who").innerHTML=S.name?`<b>${esc(S.name)} · Nível ${lv.n} · ${lv.xp} XP</b><button class="link" id="swap">trocar</button>`:""; const b=$("#swap"); if(b) b.onclick=()=>{S.name="";LS.set("cur","");renderWho();askName();}; $("#histT").textContent=S.name?`Evolução de ${S.name}`:"Sua evolução"; }
 function askName(){
   const ps=people();
   $("#ex").innerHTML=`<p class="q">Quem vai estudar?</p><p class="hint">Cada pessoa tem o próprio placar neste aparelho. Use sempre o mesmo nome.</p>
@@ -285,20 +310,24 @@ function showFb(it,e,r){
 function save(){
   const L=S.cur;if(!L||!S.name)return;
   const main=S.items.filter(x=>x&&!x.extra);
-  S.prog.att[L.id]={day:L.day,date:L.date||"",title:L.title||"",updatedAt:new Date().toISOString(),done:main.length>=(L.exercises||[]).length&&main.every(x=>x.ok),
+  const xpNow=lessonXp(S.items),best=Math.max(xpNow,Number((S.prog.att[L.id]||{}).bestXp)||0);
+  S.prog.att[L.id]={xp:xpNow,bestXp:best,day:L.day,date:L.date||"",title:L.title||"",updatedAt:new Date().toISOString(),done:main.length>=(L.exercises||[]).length&&main.every(x=>x.ok),
     score:{ok:main.filter(x=>x.ok&&x.firstOk!==false).length,retryOk:main.filter(x=>x.ok&&x.firstOk===false).length,total:(L.exercises||[]).length},items:S.items.filter(Boolean)};
-  saveProg();renderHist();
+  saveProg();renderHist();renderWho();
 }
 function renderSummary(){
   const L=S.cur,main=S.items.filter(x=>x&&!x.extra),ok=main.filter(x=>x.ok&&x.firstOk!==false).length,total=(L.exercises||[]).length,later=main.filter(x=>x.ok&&x.firstOk===false).length;
   const miss=main.filter(x=>x.firstOk===false),nx=S.lessons.find(l=>l.day>L.day);
-  save();
-  const txt=`📚 Aula ${L.day} de inglês — ${S.name}\n✅ Acertos de primeira: ${ok}/${total}${later?`\n🔁 Acertou tentando de novo: ${later}`:""}${miss.length?`\n\nFrases que errei:\n${miss.map(x=>`• ${x.fix}`).join("\n")}`:""}\n\nFaça a aula também: ${location.origin+location.pathname}#${L.id}`;
+  save();const after=levelOf(totalXp()),gained=lessonXp(S.items),seen=Number(S.prog.seenLevel)||1,leveled=after.n>seen;if(after.n!==seen){S.prog.seenLevel=after.n;saveProg();}
+  const txt=`📚 Aula ${L.day} de inglês — ${S.name}\n✅ Acertos de primeira: ${ok}/${total}\n⭐ Nível ${levelOf(totalXp()).n} · ${levelOf(totalXp()).name}${later?`\n🔁 Acertou tentando de novo: ${later}`:""}${miss.length?`\n\nFrases que errei:\n${miss.map(x=>`• ${x.fix}`).join("\n")}`:""}\n\nFaça a aula também: ${location.origin+location.pathname}#${L.id}`;
   $("#ex").innerHTML=`<div>${dots()}<div class="kicker">Aula ${esc(L.day)} concluída · ${esc(S.name)}</div>
   <div class="big">${ok} de ${total}</div><p style="margin:6px 0 0">${ok===total?"Tudo certo de primeira. Mandou muito bem!":"Você refez todas as que errou. Leia em voz alta a versão certa das frases abaixo."}${later?` Você acertou mais ${later} tentando de novo.`:""}</p>
+  <p class="xpline">${gained>0?`+${gained} XP nesta aula · `:""}Nível ${after.n} · ${esc(after.name)} · ${after.xp} XP</p>${lvBar(after)}${leveled?`<div class="up">Subiu de nível! Agora você é ${esc(after.name)} 🎉</div>`:""}
   ${miss.map(x=>{const p=(x.prev&&x.prev[0])||{};return`<div class="miss"><span class="yours"><s>${esc(p.answer||"")}</s></span><b>${esc(x.fix)}</b></div>`;}).join("")}
   <div class="btns"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Mandar resultado no WhatsApp</a>${nx?`<button class="pri" id="nextL">Ir para a aula ${esc(nx.day)}</button>`:""}<button class="sec" id="redo">Refazer esta aula</button></div>
-  ${nx?"":`<p class="hint" style="margin-top:10px">A próxima aula chega amanhã de manhã.</p>`}</div>`;
+  ${nx?"":`<p class="hint" style="margin-top:10px">A próxima aula chega amanhã de manhã.</p>`}
+  <h3 style="font:700 24px Kalam,cursive;margin:18px 0 4px">Ranking da família</h3><div class="rankbox"></div></div>`;
+  renderRanks();postRank(L);
   if(nx)$("#nextL").onclick=()=>{openLesson(nx);scrollTo(0,0);};
   $("#redo").onclick=()=>{S.retry=null;S.items=[];S.queue=(L.exercises||[]).map(e=>({...e,extra:false}));S.i=0;renderEx();};
 }
@@ -313,7 +342,7 @@ function start(){
   const w=S.lessons.find(l=>l.id===location.hash.slice(1));
   openLesson(w&&unlocked(w)?w:firstOpen());renderHist();
 }
-loadProg();renderWho();
+loadProg();renderWho();loadRank();
 fetch("lessons.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{
   S.lessons=(Array.isArray(list)?list:[]).filter(l=>l&&l.id&&Array.isArray(l.exercises)).sort((a,b)=>a.day-b.day);start();
 }).catch(()=>{$("#lead").textContent="Não consegui carregar as aulas. Confira a internet e recarregue a página.";$("#ex").innerHTML=`<p class="empty">Sem conexão com as aulas.</p>`;});
