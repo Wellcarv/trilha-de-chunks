@@ -137,5 +137,173 @@
     "I see food and I eat it."
    ]
   }
+ },
+ {
+  "id": "d002",
+  "day": 2,
+  "date": "2026-12-14",
+  "title": "Passado de novo: I was not e Were you...?",
+  "intro": "Como a aula 1 ainda não foi feita, hoje reforçamos o passado (I did not, Did you...?) e juntamos o par I was not / Were you...?, atacando o at/on e o tomorrow vs Tuesday.",
+  "chunks": [
+   {
+    "en": "I was not",
+    "pt": "eu não estava / eu não era",
+    "ex": "I was not at home yesterday.",
+    "exPt": "Eu não estava em casa ontem."
+   },
+   {
+    "en": "Were you...?",
+    "pt": "você estava...? (pergunta no passado)",
+    "ex": "Were you at the pool on Sunday?",
+    "exPt": "Você estava na piscina no domingo?"
+   },
+   {
+    "en": "I did not",
+    "pt": "eu não (fiz algo, no passado)",
+    "ex": "I did not buy milk.",
+    "exPt": "Eu não comprei leite."
+   },
+   {
+    "en": "Did you...?",
+    "pt": "você... ? (pergunta no passado)",
+    "ex": "Did you call your mom?",
+    "exPt": "Você ligou pra sua mãe?"
+   }
+  ],
+  "rules": [
+   "estar no passado: I was / I was not · pergunta: Were you...?",
+   "fazer no passado: I did not + verbo normal (go, buy, call)",
+   "on + dia: on Saturday · at + lugar: at work, at school",
+   "Tuesday = terça · tomorrow = amanhã",
+   "go home (sem to) · at home = em casa"
+  ],
+  "exercises": [
+   {
+    "pt": "Eu não estava em casa ontem.",
+    "en": "I was not at home yesterday.",
+    "alt": [
+     "I wasn't at home yesterday.",
+     "I was not home yesterday.",
+     "I wasn't home yesterday."
+    ],
+    "hint": "em casa = at home · ontem = yesterday",
+    "tip": "Para 'estar' no passado use was: I was not. Não use did aqui."
+   },
+   {
+    "pt": "Você estava no trabalho hoje?",
+    "en": "Were you at work today?",
+    "alt": [
+     "Were you at work today"
+    ],
+    "hint": "você estava = were you",
+    "tip": "Com you, o passado de estar é were, não was: Were you...?"
+   },
+   {
+    "pt": "Eu não fui ao outlet no sábado.",
+    "en": "I did not go to the outlet on Saturday.",
+    "alt": [
+     "I didn't go to the outlet on Saturday.",
+     "I did not go to the outlets on Saturday.",
+     "I didn't go to the outlets on Saturday.",
+     "I did not go to the outlet mall on Saturday.",
+     "I didn't go to the outlet mall on Saturday."
+    ],
+    "hint": "ir = go · sábado = Saturday",
+    "tip": "Dia da semana usa on (on Saturday), e depois de did not o verbo fica go, não went."
+   },
+   {
+    "pt": "Você foi pra piscina?",
+    "en": "Did you go to the pool?",
+    "alt": [
+     "Did you go to the pool"
+    ],
+    "hint": "Did you + go",
+    "tip": "Na pergunta com Did you o verbo fica normal: go, não went."
+   },
+   {
+    "pt": "Ela não estava cansada no domingo.",
+    "en": "She was not tired on Sunday.",
+    "alt": [
+     "She wasn't tired on Sunday."
+    ],
+    "hint": "cansada = tired · domingo = Sunday",
+    "tip": "Dia da semana sempre com on: on Sunday (não in Sunday)."
+   },
+   {
+    "pt": "Não estava frio hoje.",
+    "en": "It was not cold today.",
+    "alt": [
+     "It wasn't cold today."
+    ],
+    "hint": "começa com It",
+    "tip": "Em inglês a frase precisa do It no começo: It was not cold."
+   },
+   {
+    "pt": "Você estava na escola da sua filha na terça?",
+    "en": "Were you at your daughter's school on Tuesday?",
+    "alt": [
+     "Were you at your daughter's school on Tuesday",
+     "Were you at your daughters school on Tuesday?",
+     "Were you at your daughter's school Tuesday?"
+    ],
+    "hint": "escola da sua filha = your daughter's school · terça = Tuesday",
+    "tip": "Terça é Tuesday (com on); tomorrow é amanhã, não confunda."
+   },
+   {
+    "pt": "Eu não comprei a carne.",
+    "en": "I did not buy the meat.",
+    "alt": [
+     "I didn't buy the meat."
+    ],
+    "hint": "comprar = buy · carne = meat",
+    "tip": "Depois de did not o verbo fica buy, não bought."
+   },
+   {
+    "pt": "Eu não fui ao churrasco porque eu estava cansado.",
+    "en": "I did not go to the barbecue because I was tired.",
+    "alt": [
+     "I didn't go to the barbecue because I was tired.",
+     "I did not go to the BBQ because I was tired.",
+     "I didn't go to the BBQ because I was tired.",
+     "I did not go to the cookout because I was tired.",
+     "I didn't go to the cookout because I was tired.",
+     "I did not go to the barbecue, because I was tired.",
+     "I didn't go to the barbecue, because I was tired."
+    ],
+    "hint": "churrasco = barbecue · porque = because",
+    "tip": "Duas partes: I did not go (ação) + I was tired (estado). Fazer usa did, estar usa was."
+   },
+   {
+    "pt": "Eu não estava em casa, mas ela estava.",
+    "en": "I was not home, but she was.",
+    "alt": [
+     "I wasn't home, but she was.",
+     "I was not home but she was.",
+     "I wasn't home but she was.",
+     "I was not at home, but she was.",
+     "I wasn't at home, but she was.",
+     "I was not at home but she was.",
+     "I wasn't at home but she was."
+    ],
+    "hint": "mas = but · ela estava = she was",
+    "tip": "No final basta 'she was', sem repetir 'at home'."
+   }
+  ],
+  "shadow": {
+   "title": "O que você fez no fim de semana? (conversa fácil)",
+   "where": "YouTube · Easy English Conversations, episódio 13",
+   "url": "https://www.youtube.com/watch?v=kTf0V4HyFtM",
+   "how": "Ouça uma frase, pause e repita junto, copiando o ritmo. Preste atenção em was, did e did not; faça 2 rodadas, a segunda sem legenda."
+  },
+  "fun": {
+   "title": "Clean Dad Jokes for All",
+   "where": "YouTube Shorts",
+   "url": "https://www.youtube.com/shorts/JFsh8BYnrz0",
+   "how": "Piada do dia: o espantalho ganhou um prêmio porque era 'outstanding in his field'. A graça: outstanding in his field quer dizer 'excelente na área dele', mas também 'parado em pé no campo dele', que é exatamente o que um espantalho faz. E repare: a piada usa Did e was, os chunks de hoje! Depois assista ao vídeo e tente repetir as piadas.",
+   "lines": [
+    "Why did the scarecrow win an award?",
+    "Because he was outstanding in his field."
+   ]
+  }
  }
 ]
